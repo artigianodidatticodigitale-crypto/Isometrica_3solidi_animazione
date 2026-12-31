@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assonometria isometrica di un gruppo di solidi</title>
+<meta name="claude:search" content="Animazione passo passo dell’assonometria isometrica di una piramide a base quadrata e due parallelepipedi, con squadre da disegno. Lo studente avanza tra le fasi, legge le indicazioni e può ascoltarle ad alta voce.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9eef2;--paper:#fff;--ink:#17222e;--thin:#8894a0;--now:#c4400c;--sq:#2492d1;--f1:#fbdf92;--f2:#fac57a;--f3:#fdf7d6;--r1:#f76f72;--r2:#fba3a5;--c1:#5ff3f7;--c2:#a8fbfd;--c3:#d5fdfe;--y1:#fbd21f;--y2:#fde775;--y3:#fdf0ae;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f161d;--paper:#18222c;--ink:#eef3f7;--thin:#7f8d9b;--now:#ff8a55;--sq:#55b6ee;--f1:#66551f;--f2:#7a4c22;--f3:#45452c;--r1:#8c2f33;--r2:#a9484c;--c1:#0f6468;--c2:#1b8085;--c3:#2b9aa0;--y1:#6e5a06;--y2:#8a730f;--y3:#a58c1d}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.1rem/1.55 'Atkinson Hyperlegible',Verdana,sans-serif}
+main{max-width:1150px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+h1{grid-column:1/-1;margin:0;font-size:1.6rem}
+svg{width:100%;max-height:86vh;background:var(--paper);border-radius:6px}
+h2{font-size:1.3rem;margin:.2em 0}
+button,select{font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:8px 14px;cursor:pointer}
+button.p{background:var(--ink);color:var(--paper)}button:disabled{opacity:.35}:focus-visible{outline:3px solid var(--sq)}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#tip{border-left:5px solid var(--sq);padding-left:12px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+text{fill:var(--ink);font-size:17px;font-weight:700}
+</style></head><body><main>
+<h1>Assonometria isometrica di un gruppo di solidi</h1>
+<svg id="s" viewBox="-260 0 860 700" role="img" aria-label="Disegno della costruzione"></svg>
+<section>
+<div aria-live="polite"><div id="n"></div><h2 id="t"></h2><p id="d"></p><p id="tip"></p></div>
+<div class="r"><button id="prev">Indietro</button><button id="next" class="p">Avanti</button><button id="again">Rivedi il passo</button></div>
+<div class="r"><button id="say">🔊 Leggi ad alta voce</button><button id="stop">Ferma voce</button>
+<label>Velocità <select id="rate"><option value="0.75">Lenta</option><option value="0.95" selected>Normale</option><option value="1.2">Veloce</option></select></label></div>
+<label><input type="checkbox" id="auto"> Leggi automaticamente ogni nuovo passo</label>
+<p id="msg" role="status"></p>
+</section></main>
+<script>
+const $=i=>document.getElementById(i),c=Math.cos(Math.PI/6),k=40;
+const P=(x,y,z=0)=>[312+k*(x-y)*c,610-k*((x+y)*.5+z)];
+const V={};'A 0 0|E 3 0|V 3 3|H 0 3|E₁ 1.5 1.5|T 1.5 1.5 5|S 0 1.5|K 4 0|M 6.5 0|C₁ 4 1.5|B₁ 6.5 1.5|D₁ 4 4|O 0 4|Q 0 7|S₁ 4 7|A₁ 6.5 7'.split('|').forEach(r=>{const[n,x,y,z=0]=r.split(' ');V[n]=[+x,+y,+z]});
+const up=(n,h)=>[V[n][0],V[n][1],h];
+for(const n of ['C₁','B₁','A₁','S₁'])V[n+'b']=up(n,2);
+for(const n of ['O','D₁','S₁','Q'])V[n+'a']=up(n,4);
+const pt=n=>V[n];
+// segmento: [da, a, squadra (1, 2, 'v'), tipo: t sottile, k ripasso]
+const L=(a,b,q,y='t')=>[a,b,q,y], seq=(str,q,y)=>str.split(' ').map(e=>{const[a,b]=e.split('-');return L(pt(a),pt(b),q,y)});
+const pir=seq('A-E A-H H-V E-V A-T E-T H-T V-T',0,'k'),
+low=seq('C₁-B₁ B₁-A₁ A₁-S₁ S₁-C₁ C₁-C₁b B₁-B₁b A₁-A₁b S₁-S₁b C₁b-B₁b B₁b-A₁b A₁b-S₁b S₁b-C₁b',0,'k'),
+tall=seq('O-D₁ D₁-S₁ S₁-Q Q-O O-Oa D₁-D₁a S₁-S₁a Q-Qa Oa-D₁a D₁a-S₁a S₁a-Qa Qa-Oa',0,'k');
+const vert=(str,h)=>str.split(' ').map(n=>L(pt(n),up(n,h),'v'));
+const S=[
+['Il dato: le proiezioni ortogonali','Osserva il disegno in alto a sinistra. Ci sono tre solidi: una piramide a base quadrata di lato 3 e due parallelepipedi, uno alto e uno basso.','Le altezze non sono quotate: dal disegno in scala risultano 5 per la piramide, 4 per il solido alto e 2 per quello basso.',[]],
+['Origine A e asse z','Segna l’origine A, il vertice della base della piramide in basso a sinistra. Da A traccia l’asse z, verticale.','Tieni la squadra di appoggio ben orizzontale.',[L([0,0,0],[0,0,10.3],'v')]],
+['Asse x a 30 gradi','Con la squadra, traccia da A l’asse x, inclinato di 30 gradi rispetto all’orizzontale.','La linea sale verso destra.',[L([0,0,0],[8,0,0],1)]],
+['Asse y a 30 gradi','Gira la squadra e traccia da A l’asse y, inclinato di 30 gradi rispetto all’orizzontale, verso sinistra.','Sul foglio i tre assi formano angoli di 120 gradi: la pianta non è in vera forma e i quadrati diventano rombi.',[L([0,0,0],[0,8,0],2)]],
+['Le misure sull’asse x','Partendo da A riporta 3 e segna E, poi 1 e segna K, poi 2,5 e segna M.','In assonometria isometrica, per convenzione, le misure si riportano reali sui tre assi.',[],'E K M'],
+['Le misure sull’asse y','Partendo da A segna S a 1,5. Segna H a 3, O a 4 e Q a 7.','1,5 è la distanza dall’asse x del parallelepipedo basso.',[],'S H O Q'],
+['Il reticolo e il massimo ingombro','Traccia le parallele agli assi. Si ottiene il rettangolo di massimo ingombro, che qui appare come un parallelogramma, che racchiude le tre basi.','Usa sempre l’angolo di 30 gradi: verso destra per le parallele a x, verso sinistra per quelle a y.',[...seq('S-B₁ O-D₁ Q-A₁',1),...seq('K-S₁ M-A₁',2)],'C₁ B₁ D₁ S₁ A₁'],
+['La base della piramide','Per H traccia la parallela a x, per E la parallela a y: si incontrano in V. Le diagonali danno il centro E₁.','Il centro serve per trovare il vertice.',[L(pt('H'),pt('V'),1),L(pt('E'),pt('V'),2),...seq('A-V E-H',0)],'V E₁'],
+['L’altezza della piramide','Da E₁ alza la verticale e riporta 5: trovi il vertice T.','L’altezza si misura sulla verticale, in grandezza reale.',[L(pt('E₁'),pt('T'),'v')],'T'],
+['La piramide','È il solido più vicino a chi guarda: completala subito. Spigoli visibili continui, nascosti tratteggiati.','Sono nascosti VH, VE e VT. VT si sovrappone allo spigolo visibile AT: sul foglio resta solo la linea continua.',pir],
+['Parallelepipedo basso: le verticali','Alza le verticali da C₁, B₁, A₁ e S₁, alte 2.','Tutte parallele all’asse z.',vert('C₁ B₁ A₁ S₁',2)],
+['Parallelepipedo basso: la base superiore','Unisci le estremità con parallele agli assi x e y.','Traccia leggero: alcune parti saranno nascoste.',[...seq('C₁b-B₁b S₁b-A₁b',1),...seq('C₁b-S₁b B₁b-A₁b',2)]],
+['Parallelepipedo alto: le verticali','Alza le verticali da O, D₁, S₁ e Q, alte 4.','Riporta 4 sulla prima verticale, poi usa le parallele.',vert('O D₁ S₁ Q',4)],
+['Parallelepipedo alto: la base superiore','Unisci le estremità con parallele agli assi x e y.','Sono i lati di un rettangolo 4×3.',[...seq('Oa-D₁a Qa-S₁a',1),...seq('Oa-Qa D₁a-S₁a',2)]],
+['Ripasso del parallelepipedo alto (davanti)','Continui: i quattro lati della faccia superiore, le verticali in Q e O e il lato di base QO. Tratteggiati, perché coperti dal solido stesso: la verticale in S₁ e i lati di base D₁S₁ e S₁Q.','La piramide copre due spigoli. OD₁ è continuo solo nella prima metà, partendo da O. La verticale in D₁ si vede solo sopra il vertice T: il tratto nascosto coincide con lo spigolo AT.',tall],
+['Ripasso del parallelepipedo basso (dietro)','Continui: la base C₁B₁, le verticali in C₁ e B₁, i lati superiori sopra C₁B₁ e B₁A₁. Tratteggiati: la base B₁A₁ e A₁S₁ e le verticali in A₁ e S₁.','Qui anche la piramide copre il solido basso. Della base S₁C₁ si vede solo un breve tratto vicino a C₁. Il lato superiore sopra di essa è continuo per poco più di un terzo, dalla parte di C₁. Il lato superiore sopra A₁S₁ è continuo solo per un breve tratto vicino ad A₁.',low],
+['Il colore','Colora le facce visibili: rosso la piramide, azzurro il solido alto, giallo quello basso.','Usa toni diversi per le facce di ogni solido.',[]]];
+let i=0,raf,run=0;
+const el=(n,a,p=$('s'))=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const j in a)e.setAttribute(j,a[j]);p.appendChild(e);return e};
+const line=(a,b,col,w,x={})=>el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:`var(${col})`,'stroke-width':w,...x});
+const txt=(s,x,y,st)=>el('text',st?{x,y,style:st}:{x,y}).textContent=s;
+// solidi come semispazi [nx,ny,nz,d]: servono per trovare le parti nascoste
+const box=(x0,x1,y0,y1,h)=>[[-1,0,0,-x0],[1,0,0,x1],[0,-1,0,-y0],[0,1,0,y1],[0,0,-1,0],[0,0,1,h]];
+const SOL=[[[0,0,-1,0],[-5,0,1.5,0],[5,0,1.5,15],[0,-5,1.5,0],[0,5,1.5,15]],box(4,6.5,1.5,7,2),box(0,4,4,7,4)];
+const W=[-1,-1,1]; // direzione verso chi guarda
+const hidden=p=>SOL.some(F=>{let a=1e-4,b=99;for(const[x,y,z,d]of F){const q=x*W[0]+y*W[1]+z*W[2],r=d-1e-4-x*p[0]-y*p[1]-z*p[2];
+ if(Math.abs(q)<1e-9){if(r<0)return false}else if(q>0)b=Math.min(b,r/q);else a=Math.max(a,r/q)}return b-a>1e-3});
+const mix=(a,b,t)=>a.map((v,j)=>v+(b[j]-v)*t);
+function seg(g,t,cur,pass){const[a,b,q,y]=g;
+ if(y!='k')return line(P(...a),P(...mix(a,b,t)),cur?'--now':'--thin',cur?2.5:1.4);
+ const N=160,m=Math.round(N*t);let s=0,h=null;
+ for(let n=0;n<=m;n++){const v=n<m?hidden(mix(a,b,(n+.5)/N)):null;if(v!==h){if(h!==null&&h===(pass==0)){const p=P(...mix(a,b,s/N)),e=P(...mix(a,b,n/N));
+   line(p,e,cur?'--now':'--ink',h?2.4:3.2,h?{'stroke-dasharray':'9 6'}:{'stroke-linecap':'round'})}s=n;h=v}}}
+function square(g,m){const q=g[2],a=P(...g[0]),o=(1-m)*70,l=q=='v'?330:360;let p,base;
+ if(q==2){p=[a,[a[0]-l*c,a[1]],[a[0]-l*c,a[1]-l/2]];base=[a[0]-l*c,a[0],a[1]]}
+ else if(q==1){p=[a,[a[0]+l*c,a[1]],[a[0]+l*c,a[1]-l/2]];base=[a[0],a[0]+l*c,a[1]]}
+ else{const x=a[0]+l/2,y=a[1]+5;p=[[x,y],[x-l/2,y],[x-l/2,y-l*c]];base=[x-l/2-20,x+20,y]}
+ const G=el('g',{transform:`translate(${o},${o/3})`,opacity:m});
+ el('polygon',{points:p.join(' '),fill:'var(--sq)','fill-opacity':.18,stroke:'var(--sq)','stroke-width':1.5},G);
+ el('polygon',{points:`${base[0]},${base[2]} ${base[1]},${base[2]} ${(base[0]+base[1])/2},${base[2]+40}`,fill:'var(--sq)','fill-opacity':.35},G)}
+function ortho(){const u=16,l=(a,b,x,d,w=1.6)=>line([a,b],[x,d],'--ink',w,d===undefined?{}:{}),
+ R=(x,y,w,h)=>el('rect',{x,y,width:w,height:h,fill:'none',stroke:'var(--ink)','stroke-width':1.6}),
+ D=(x1,y1,x2,y2)=>line([x1,y1],[x2,y2],'--ink',1.6,{'stroke-dasharray':'5 4'}),sm=(s,x,y)=>txt(s,x,y,'font-size:13px');
+ const X=v=>-222+v*u,Y=v=>162+(7-v)*u,Z=v=>140-v*u,Yl=v=>-112+(7-v)*u;
+ txt('Proiezioni ortogonali',-240,24);line([-250,140],[10,140],'--thin',1);
+ R(X(0),Z(4),4*u,4*u);R(X(4),Z(2),2.5*u,2*u);l(X(0),Z(0),X(1.5),Z(5));l(X(1.5),Z(5),X(3),Z(0));
+ R(X(0),Y(7),4*u,3*u);R(X(4),Y(7),2.5*u,5.5*u);R(X(0),Y(3),3*u,3*u);l(X(0),Y(0),X(3),Y(3));l(X(0),Y(3),X(3),Y(0));
+ R(Yl(7),Z(4),3*u,4*u);l(Yl(3),Z(0),Yl(1.5),Z(5));l(Yl(1.5),Z(5),Yl(0),Z(0));l(Yl(4),Z(0),Yl(0),Z(0));
+ D(Yl(7),Z(2),Yl(4),Z(2));l(Yl(4),Z(2),Yl(2.4),Z(2));D(Yl(2.4),Z(2),Yl(1.5),Z(2));D(Yl(1.5),Z(2),Yl(1.5),Z(0));
+ sm('3',X(1.3),Y(0)+15);sm('1',X(3.3),Y(0)+15);sm('2,5',X(4.7),Y(0)+15);sm('3',X(0)-14,Y(1.3));sm('1',X(0)-14,Y(3.3));sm('3',X(0)-14,Y(5.3));
+ sm('altezze: 5, 4, 2',-106,166)}
+function ref(){const O=[-130,640],X=[-52,595],Y=[-208,595],Z=[-130,535];
+ line([-240,640],[-20,640],'--thin',1.5,{'stroke-dasharray':'6 4'});[X,Y,Z].forEach(p=>line(O,p,'--ink',2));
+ txt('Gli assi',-240,515);txt('x 30°',-70,626);txt('y 30°',-232,626);txt('z',-124,540)}
+function faces(){const f=(n,col)=>el('polygon',{points:n.split(' ').map(e=>P(...V[e])).join(' '),fill:`var(${col})`});
+ f('C₁ B₁ B₁b C₁b','--y1');f('C₁ S₁ S₁b C₁b','--y2');f('C₁b B₁b A₁b S₁b','--y3');
+ f('O D₁ D₁a Oa','--c1');f('O Q Qa Oa','--c2');f('Oa D₁a S₁a Qa','--c3');
+ f('A E T','--r1');f('A H T','--r2')}
+function draw(t){$('s').innerHTML='';ortho();ref();
+ const last=i==S.length-1;if(last)faces();
+ const done=S.slice(0,i).flatMap(s=>s[3]);
+ done.filter(g=>g[3]=='t').forEach(g=>{if(!last)seg(g,1)});
+ const cur=S[i][3],n=cur.length,U=j=>Math.max(0,Math.min(1,t*n-j)),D=j=>Math.max(0,(U(j)-.35)/.65);
+ cur.forEach((g,j)=>{if(g[3]=='t'&&D(j)>0)seg(g,D(j),true)});
+ if(last){[[0,0,0,8,0,0],[0,0,0,0,8,0]].forEach(a=>line(P(a[0],a[1],a[2]),P(a[3],a[4],a[5]),'--thin',1))}
+ const ink=last?[...pir,...low,...tall]:done.filter(g=>g[3]=='k');
+ for(const pass of[0,1]){ink.forEach(g=>seg(g,1,false,pass));cur.forEach((g,j)=>{if(g[3]=='k'&&U(j)>0)seg(g,U(j),t<1,pass)})}
+ cur.forEach((g,j)=>{if(g[2]&&U(j)>0&&(U(j)<1||j==n-1))square(g,Math.min(1,U(j)/.35))});
+ if(i)txt('z',P(0,0,10.3)[0]+8,P(0,0,10.3)[1]+8);if(i>1)txt('x',...P(8.15,0));if(i>2)txt('y',P(0,8)[0]-12,P(0,8)[1]);
+ // quote: scritte dal passo in cui la misura viene riportata (in rosso in quel passo)
+ const halo=col=>`font-size:17px;fill:var(${col});paint-order:stroke;stroke:var(--paper);stroke-width:5px;text-anchor:middle`;
+ const quota=(k0,s,a,b,off=[0,0,0])=>{if(i<k0||(i==k0&&t<.6))return;const col=i==k0?'--now':'--ink',p=a.map((v,j)=>v+off[j]),q=b.map((v,j)=>v+off[j]),A0=P(...p),B0=P(...q);
+  if(off.some(v=>v)){[[a,p],[b,q]].forEach(([u,v])=>line(P(...u),P(...v),'--thin',.8));line(A0,B0,col,1.2);[A0,B0].forEach(e=>line([e[0]-5,e[1]+5],[e[0]+5,e[1]-5],col,1.6))}
+  txt(s,(A0[0]+B0[0])/2,(A0[1]+B0[1])/2+6,halo(col))};
+ const X=v=>[v,0,0],Y=v=>[0,v,0],gx=[0,-.75,0],gy=[-.75,0,0];
+ quota(4,'3',X(0),X(3),gx);quota(4,'1',X(3),X(4),gx);quota(4,'2,5',X(4),X(6.5),gx);
+ quota(5,'1,5',Y(0),Y(1.5),[-1.6,0,0]);quota(5,'3',Y(0),Y(3),gy);quota(5,'1',Y(3),Y(4),gy);quota(5,'3',Y(4),Y(7),gy);
+ quota(8,'h = 5',pt('E₁'),pt('T'));
+ quota(10,'h = 2',pt('B₁'),pt('B₁b'));
+ quota(11,'2,5',pt('C₁b'),pt('B₁b'));quota(11,'5,5',pt('B₁b'),pt('A₁b'));
+ quota(12,'h = 4',pt('Q'),pt('Qa'));
+ quota(13,'4',pt('Oa'),pt('D₁a'));quota(13,'3',pt('Oa'),pt('Qa'));
+ let names=i?'A':'';S.slice(0,i+1).forEach((s,j)=>{if(s[4]&&(j<i||t>.95||!s[3].length))names+=' '+s[4]});
+ const off={A:[-6,22],E:[6,20],K:[6,20],M:[8,18],S:[-18,6],H:[-20,4],O:[-22,4],Q:[-22,0],T:[8,-6],V:[8,-6]};
+ names.split(' ').filter(Boolean).forEach(h=>{const p=P(...V[h]),d=off[h]||[8,-5];el('circle',{cx:p[0],cy:p[1],r:3.5,fill:'var(--paper)',stroke:'var(--ink)','stroke-width':1.5});txt(h,p[0]+d[0],p[1]+d[1])})}
+function play(){cancelAnimationFrame(raf);const n=S[i][3].length,dur=Math.min(12000,Math.max(2400,1500*n));let t0;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!n)return draw(1);
+ draw(0);raf=requestAnimationFrame(function f(now){t0??=now;const t=Math.min(1,(now-t0)/dur);draw(t);if(t<1)raf=requestAnimationFrame(f)})}
+const tts=window.speechSynthesis;
+function stop(){run++;tts&&tts.cancel()}
+function say(){if(!tts){$('msg').textContent='Questo browser non supporta la lettura vocale. Prova Chrome, Edge o Safari.';return}
+ stop();const id=run,v=tts.getVoices().find(v=>v.lang.startsWith('it'));
+ `${S[i][0]}. ${S[i][1]} ${S[i][2]}`.match(/[^.:]+(?:[.:](?!\s)[^.:]*)*[.:]?/g).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang='it-IT';if(v)u.voice=v;u.rate=+$('rate').value;
+  u.onerror=e=>{if(id==run&&e.error!='interrupted'&&e.error!='canceled')$('msg').textContent='La voce non è partita. Apri la pagina in Chrome, Edge o Safari e controlla il volume.'};tts.speak(u)})}
+function go(j){stop();i=Math.max(0,Math.min(S.length-1,j));$('n').textContent=`Passo ${i+1} di ${S.length}`;$('t').textContent=S[i][0];$('d').textContent=S[i][1];$('tip').textContent=S[i][2];$('msg').textContent='';
+ $('prev').disabled=!i;$('next').disabled=i==S.length-1;play();if($('auto').checked)say()}
+$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);$('again').onclick=play;$('say').onclick=say;$('stop').onclick=stop;
+$('auto').onchange=e=>e.target.checked?say():stop();
+onkeydown=e=>{if(e.target.tagName=='SELECT')return;if(e.key=='ArrowRight')go(i+1);if(e.key=='ArrowLeft')go(i-1)};
+go(0);
+</script></body></html>
